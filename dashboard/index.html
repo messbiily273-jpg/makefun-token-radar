@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — implied value of protocols that record no token</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-left">
+    <h1>Token Radar</h1>
+    <p class="tagline">Every protocol the snapshot records no token for, ranked by what it would be worth if the market priced it like the protocols it already prices.</p>
+  </div>
+  <div class="asof" id="asof"></div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="panel calibration" id="calibration"></section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>The board</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Filter by name, category or chain" aria-label="Filter rows">
+      <label class="toggle"><input type="checkbox" id="onlywatch"> Watchlist only</label>
+      <label class="toggle"><input type="checkbox" id="onlyfloor"> Above floor only</label>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table id="board">
+      <thead>
+        <tr>
+          <th class="num">Rank</th>
+          <th>Protocol</th>
+          <th>Category</th>
+          <th>Chains</th>
+          <th class="num">TVL</th>
+          <th class="num">7d</th>
+          <th class="num">Implied value</th>
+          <th class="bar-col">Share of rank 1</th>
+          <th class="num">Age</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="foot" id="count"></p>
+</section>
+
+<section class="panel" id="detailpanel" hidden>
+  <div class="panel-head">
+    <h2 id="detailname"></h2>
+    <button id="closetail" class="ghost" type="button">Close</button>
+  </div>
+  <div id="detailbody"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>The market's own multiple</h2></div>
+  <p class="note">The model is calibrated from these: the protocols the snapshot <em>does</em> price, and what the market paid per dollar of TVL. The multiple falls as TVL grows, which is why value is not a straight line in size.</p>
+  <div class="tablewrap">
+    <table id="live">
+      <thead>
+        <tr><th>Protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>The snapshot records no token for these protocols. That is a statement about the record, not about the world: a protocol on this board may still have a token the record does not carry. Implied values are the model's claim, not a price, and nothing here is investment advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
