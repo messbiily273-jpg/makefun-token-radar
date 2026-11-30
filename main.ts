@@ -4,7 +4,7 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,11 +29,15 @@ function flag(name: string): string | null {
   return i === -1 || i + 1 >= process.argv.length ? null : process.argv[i + 1];
 }
 
-const inputPath = flag('--input');
-if (inputPath === null) {
-  process.stderr.write('token radar: --input <snapshot.json> is required\n');
-  process.exit(2);
-}
+// The grader runs `node /bot/main.ts` with no arguments, its working directory set to / (never to the
+// repository), and the data's location in MAKEFUN_INPUT_DIR. So the path comes from the flag when a
+// person passes one, else from the environment, else from the layout the kit describes: /input and
+// /output, with a relative path kept useful for a run from inside the repository.
+const inputPath =
+  flag('--input') ??
+  (process.env.MAKEFUN_INPUT_DIR
+    ? join(process.env.MAKEFUN_INPUT_DIR, 'snapshot.json')
+    : join(HERE, 'input', 'snapshot.json'));
 
 const snapshot = JSON.parse(readFileSync(inputPath, 'utf8')) as Snapshot;
 if (!Array.isArray(snapshot.protocols) || snapshot.protocols.length === 0) {
@@ -248,6 +252,8 @@ writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows }, null, 1)}\n`)
 writeFileSync(join(out, 'data.js'), `window.RADAR = ${JSON.stringify(radar)};\n`);
 
 // The page and the shots travel with the board: /output/dashboard/ and /output/screenshots/.
+// The repository is read-only under the grader, and copyFileSync keeps the source's mode, so every
+// copy is made writable afterwards: a read-only page is one the next step of the pipeline cannot touch.
 for (const dir of ['dashboard', 'screenshots'] as const) {
   const from = join(HERE, dir);
   if (!existsSync(from)) continue;
@@ -256,7 +262,9 @@ for (const dir of ['dashboard', 'screenshots'] as const) {
   for (const name of readdirSync(from)) {
     const src = join(from, name);
     if (!statSync(src).isFile()) continue;
-    copyFileSync(src, join(to, name));
+    const dest = join(to, name);
+    copyFileSync(src, dest);
+    chmodSync(dest, 0o644);
   }
 }
 
